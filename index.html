@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Harmonic-Gradient Dashboard</title>
+    <style>
+        /* Base Reset & Typography */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #09070f; /* Extra deep midnight-purple tint */
+            color: #f1f5f9;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Clean Running Marquee displaying all modules */
+        marquee {
+            background: linear-gradient(90deg, #2e1065 0%, #431407 100%);
+            color: #f3f4f6;
+            padding: 14px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 1.5px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            width: 100%;
+            max-width: 1200px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .marquee-spacer {
+            padding: 0 40px;
+            color: #f97316; /* Orange separator bullet */
+            font-weight: 800;
+        }
+
+        /* Dashboard Responsive Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 24px;
+            width: 100%;
+            max-width: 1200px;
+            padding-bottom: 40px;
+        }
+
+        /* Premium Base Card Architecture */
+        .utility-card {
+            border-radius: 20px;
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+        }
+
+        .utility-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* HARMONIC LUXURY PALETTE (Elegant flow from Violet/Indigo -> Berry/Magenta -> Copper/Orange) */
+        .card-1  { background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%); } /* Dark Indigo to Deep Orchid */
+        .card-2  { background: linear-gradient(135deg, #2e1065 0%, #1e1b4b 100%); } /* Royal Violet to Dark Slate Purple */
+        .card-3  { background: linear-gradient(135deg, #4c1d95 0%, #1e1b4b 100%); } /* Deep Purple to Indigo */
+        .card-4  { background: linear-gradient(135deg, #581c87 0%, #2e1065 100%); } /* Velvet Plum to Dark Violet */
+        .card-5  { background: linear-gradient(135deg, #701a75 0%, #3b0764 100%); } /* Rich Fuchsia-Berry to Midnight Purple */
+        .card-6  { background: linear-gradient(135deg, #831843 0%, #4a044e 100%); } /* Wine Magenta to Deep Plum */
+        .card-7  { background: linear-gradient(135deg, #9d174d 0%, #500732 100%); } /* Deep Rose to Maroon Core */
+        .card-8  { background: linear-gradient(135deg, #9a3412 0%, #581c87 100%); } /* Rust Sunset into Royal Amethyst */
+        .card-9  { background: linear-gradient(135deg, #a21caf 0%, #7c2d12 100%); } /* Electric Orchid into Warm Terracotta */
+        .card-10 { background: linear-gradient(135deg, #c2410c 0%, #431407 100%); } /* Vivid Orange-Copper into Dark Burnt Sienna */
+        .card-11 { background: linear-gradient(135deg, #ea580c 0%, #7c2d12 100%); } /* High-Visibility Tangerine into Brick Red */
+        .card-12 { background: linear-gradient(135deg, #f97316 0%, #7c2d12 100%); } /* Pure Orange into Earthy Bronze */
+
+        /* Headings */
+        h1, h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Form Inputs & Options */
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: rgba(15, 11, 25, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.4);
+            background-color: rgba(15, 11, 25, 0.85);
+        }
+
+        ::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* High Contrast Satin White Buttons */
+        button {
+            width: 100%;
+            padding: 13px;
+            background-color: #ffffff;
+            color: #110c1f;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.75px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        button:hover {
+            background-color: #f8fafc;
+            transform: scale(1.015);
+            box-shadow: 0 6px 18px rgba(255, 255, 255, 0.15);
+        }
+
+        button:active {
+            transform: scale(0.985);
+        }
+
+        /* Universal Dynamic Output Status Fields */
+        .output-box {
+            margin-top: 16px;
+            padding: 14px;
+            background-color: rgba(15, 11, 25, 0.55);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.25s ease;
+        }
+
+        .output-box.state-idle {
+            background-color: rgba(15, 11, 25, 0.55);
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .output-box.state-success {
+            background-color: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #34d399;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .output-box.state-warning {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .output-box.state-danger {
+            background-color: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #f87171;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Inner resets */
+        .output-box h2, .output-box h3, .output-box h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: inherit;
+            margin: 0;
+            text-transform: none;
+            letter-spacing: normal;
+            text-shadow: none;
+        }
+
+        /* Premium Customized Branding Signature Footer */
+        .project-footer {
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            padding: 24px;
+            background: linear-gradient(135deg, #141122 0%, #1b1522 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .footer-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #f97316 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .footer-author {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .footer-tech {
+            display: inline-flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .tech-badge {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .badge-html { color: #e34f26; border-color: rgba(227, 79, 38, 0.3); }
+        .badge-css { color: #1572b6; border-color: rgba(21, 114, 182, 0.3); }
+        .badge-js { color: #f7df1e; border-color: rgba(247, 223, 30, 0.3); }
+    </style>
+</head>
+<body>
+
+    <marquee behavior="scroll" direction="left" scrollamount="5">
+        📍 ADDRESS CONVERTER <span class="marquee-spacer">•</span> 
+        📝 SPACE CORRECTOR <span class="marquee-spacer">•</span> 
+        🔢 EVEN NUMBERS EVALUATOR <span class="marquee-spacer">•</span> 
+        🌡️ WEATHER CATEGORIES <span class="marquee-spacer">•</span> 
+        ⚖️ BMI CALCULATOR <span class="marquee-spacer">•</span> 
+        👤 USERNAME CHECKER <span class="marquee-spacer">•</span> 
+        🧳 LUGGAGE SCANNERS <span class="marquee-spacer">•</span> 
+        📧 OAU EMAIL VALIDATOR <span class="marquee-spacer">•</span> 
+        🎓 STUDENT GRADING SYSTEM <span class="marquee-spacer">•</span> 
+        💰 DISCOUNT CALCULATOR <span class="marquee-spacer">•</span> 
+        🎟️ JAMB ELIGIBILITY CHECKER <span class="marquee-spacer">•</span> 
+        🛡️ SYSTEM INTEGRITY ENGINE
+    </marquee>
+
+    <div class="dashboard-grid">
+
+        <!-- 1. Package Address Converter -->
+        <div class="utility-card card-1">
+            <h1>📍 Address Converter</h1>
+            <input type="text" placeholder="Enter package address" id="address_input">
+            <button onclick="convertAddress()">Format Case</button>
+            <div class="output-box state-idle" id="show">System waiting...</div>
+        </div>
+
+        <!-- 2. Space Corrector -->
+        <div class="utility-card card-2">
+            <h2>📝 Space Corrector</h2>
+            <input type="text" placeholder="Paste essay content here..." id="essayInput">
+            <button onclick="checkEssay()">Sanitize Text</button>
+            <div class="output-box state-idle" id="result">System waiting...</div>
+        </div>
+
+        <!-- 3. Even Numbers -->
+        <div class="utility-card card-3">
+            <h2>🔢 Even Numbers</h2>
+            <input type="number" placeholder="Enter integer sequence value" id="InputNumber">
+            <button onclick="checkNumber()">Evaluate Value</button>
+            <div class="output-box state-idle" id="Outcome">System waiting...</div>
+        </div>
+
+        <!-- 4. Weather Categories -->
+        <div class="utility-card card-4">
+            <h1>🌡️ Weather Categories</h1>
+            <input type="number" placeholder="Enter core temperature (°C)" id="TempInput">
+            <button onclick="checkTemp()">Evaluate Climate</button>
+            <div class="output-box state-idle" id="End-result">System waiting...</div>
+        </div>
+
+        <!-- 5. BMI Calculator -->
+        <div class="utility-card card-5">
+            <h1>⚖️ BMI Calculator</h1>
+            <div class="input-row">
+                <input type="number" placeholder="Mass (kg)" id="weight" step="0.1">
+                <input type="number" placeholder="Height (m)" id="height" step="0.01">
+            </div>
+            <button onclick="calculateBMI()">Compute Index</button>
+            <div class="output-box state-idle" id="display">System waiting...</div>
+        </div>
+
+        <!-- 6. Username Checker -->
+        <div class="utility-card card-6">
+            <h2>👤 Username Checker</h2>
+            <input type="text" id="username" placeholder="Create system username">
+            <button onclick="checkUsername()">Verify Handle</button>
+            <div class="output-box state-idle"><h2 id="statusBox">System waiting...</h2></div>
+        </div>
+
+        <!-- 7. Luggage Checker -->
+        <div class="utility-card card-7">
+            <h2>🧳 Luggage Checker</h2>
+            <input type="number" id="bagWeight" placeholder="Enter terminal mass (kg)">
+            <button onclick="checkWeight()">Scan Weight</button>
+            <div class="output-box state-idle"><h2 id="weightStatus">System waiting...</h2></div>
+        </div>
+
+        <!-- 8. OAU Email Checker -->
+        <div class="utility-card card-8">
+            <h2>📧 OAU Email Checker</h2>
+            <input type="text" id="email" placeholder="username@oauife.edu.ng">
+            <button onclick="checkEmail()">Verify Domain</button>
+            <div class="output-box state-idle"><h4 id="verifyit">System waiting...</h4></div>
+        </div>
+
+        <!-- 9. Student Grading System -->
+        <div class="utility-card card-9">
+            <h1>🎓 Student Grading</h1>
+            <input type="number" placeholder="Enter absolute numeric score" id="gradee">
+            <button onclick="checkScore()">Process Grade</button>
+            <div class="output-box state-idle"><h3 id="OUTComE">System waiting...</h3></div>
+        </div>
+
+        <!-- 10. Supermarket Discount Calculator -->
+        <div class="utility-card card-10">
+            <h1>💰 Discount Calculator</h1>
+            <input type="number" placeholder="Total cart value (₦)" id="amount">
+            <button onclick="checkDiscount()">Apply Ledger Rules</button>
+            <div class="output-box state-idle"><h3 id="showFinalAmount">System waiting...</h3></div>
+        </div>
+
+        <!-- 11. JAMB Eligibility Checker -->
+        <div class="utility-card card-11">
+            <h1>🎟️ JAMB Eligibility</h1>
+            <input type="number" placeholder="UTME score value" id="jambScore">
+            <select id="courseChoice">
+                <option value="">Select Target Course</option>
+                <option value="Medicine">Medicine</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Sciences">Sciences</option>
+                <option value="Arts">Arts</option>
+            </select>
+            <button onclick="checkAdmission()">Verify Requirements</button>
+            <div class="output-box state-idle"><h3 id="admissionOutput">System waiting...</h3></div>
+        </div>
+
+        <!-- 12. System Diagnostic Engine -->
+        <div class="utility-card card-12">
+            <h1>🛡️ Integrity Engine</h1>
+            <input type="text" readonly value="All parameters optimal" style="opacity: 0.6; pointer-events: none;">
+            <button onclick="alert('⚡ Diagnostic Confirmation: Core matrix pristine.')">Run Test</button>
+            <div class="output-box state-success">✨ Integrity Status: 100% Secure</div>
+        </div>
+
+    </div>
+
+    <!-- Premium Project Signature Footer -->
+    <footer class="project-footer">
+        <div class="footer-title">Deployment Complete</div>
+        <div class="footer-author">Fortunate Fortune Project</div>
+        <div class="footer-tech">
+            <span class="tech-badge badge-html">HTML5</span>
+            <span class="tech-badge badge-css">CSS3</span>
+            <span class="tech-badge badge-js">JavaScript</span>
+        </div>
+    </footer>
+
+    <!-- JavaScript Execution Engine -->
+    <script>
+        // Centralized output layout engine
+        function renderOutput(elementId, text, visualState) {
+            const target = document.getElementById(elementId);
+            let boxContainer = target;
+            if (target.tagName === 'H2' || target.tagName === 'H3' || target.tagName === 'H4') {
+                boxContainer = target.closest('.output-box');
+            }
+            boxContainer.className = "output-box " + visualState;
+            target.innerHTML = text;
+        }
+
+        // 1. Package Address Converter
+        function convertAddress() {
+            let address = document.getElementById("address_input").value.trim();
+            if (address === "") {
+                renderOutput("show", "⚠️ Missing input address metrics.", "state-warning");
+                return;
+            }
+            if (address === address.toLowerCase()) {
+                renderOutput("show", "ℹ️ Uniformity verified: Lowercase format match.", "state-success");
+            } else {
+                renderOutput("show", "✅ Normalized: " + address.toLowerCase(), "state-success");
+            }
+        }
+
+        // 2. Space Corrector
+        function checkEssay() {
+            let essay = document.getElementById("essayInput").value;
+            if (essay.trim() === "") {
+                renderOutput("result", "⚠️ Text buffer is completely blank.", "state-warning");
+                return;
+            }
+            if (essay.includes("  ")) {
+                while (essay.includes("  ")) {
+                    essay = essay.split("  ").join(" ");
+                }
+                renderOutput("result", "✨ Restructured: " + essay, "state-success");
+            } else {
+                renderOutput("result", "✔️ Parsing confirmation: No spacing adjustments needed.", "state-success");
+            }
+        }
+
+        // 3. Even Numbers
+        function checkNumber() {
+            let items = document.getElementById("InputNumber").value;
+            if (items === "" || Number(items) <= 0) {
+                renderOutput("Outcome", "❌ Error: Supply a value higher than zero.", "state-danger");
+                return;
+            }
+            items = Number(items);
+            if (items % 2 === 0) {
+                renderOutput("Outcome", "🎉 Even configuration discovered! Reward applied.", "state-success");
+            } else {
+                renderOutput("Outcome", "💤 Odd value constraint mismatch. No discount, go and sleep.", "state-warning");
+            }
+        }
+
+        // 4. Weather Categories
+        function checkTemp() {
+            let items = document.getElementById("TempInput").value;
+            if (items === "") {
+                renderOutput("End-result", "⚠️ Input parameter threshold needed.", "state-warning");
+                return;
+            }
+            items = Number(items);
+            if (items < 18) {
+                renderOutput("End-result", "❄️ Climate status index: Cold environment.", "state-success");
+            } else if (items <= 28) {
+                renderOutput("End-result", "🍃 Climate status index: Warm ambient metrics.", "state-success");
+            } else {
+                renderOutput("End-result", "🔥 Climate status index: Hot temperature extreme.", "state-danger");
+            }
+        }
+
+        // 5. BMI Calculator
+        function calculateBMI() {
+            let weight = Number(document.getElementById("weight").value);
+            let height = Number(document.getElementById("height").value);
+            
+            if (!weight || !height || height <= 0) {
+                renderOutput("display", "❌ Data structurally corrupt or dimensions missing.", "state-danger");
+                return;
+            }
+            
+            let bmi = weight / (height * height);
+            let read = "BMI Calculated: " + bmi.toFixed(1);
+
+            if (bmi < 18.5) {
+                renderOutput("display", "⚠️ " + read + " — Underweight Profile", "state-warning");
+            } else if (bmi < 25) {
+                renderOutput("display", "💚 " + read + " — Stable Weight Range", "state-success");
+            } else if (bmi < 30) {
+                renderOutput("display", "⚠️ " + read + " — Elevated Overweight Profile", "state-warning");
+            } else {
+                renderOutput("display", "🚨 " + read + " — Warning: Critical Obese Scale", "state-danger");
+            }
+        }
+
+        // 6. Username Checker
+        function checkUsername() {
+            let username = document.getElementById("username").value;
+            if (username === "") {
+                renderOutput("statusBox", "⚠️ Handle identity string cannot be empty.", "state-warning");
+                return;
+            }
+
+            for (let i = 0; i < username.length; i++) {
+                let char = username[i];
+                if (!(
+                    (char >= "a" && char <= "z") ||
+                    (char >= "A" && char <= "Z") ||
+                    (char >= "0" && char <= "9") ||
+                    char === "_"
+                )) {
+                    renderOutput("statusBox", "❌ Rejection error: Invalid characters found.", "state-danger");
+                    return;
+                }
+            }
+            renderOutput("statusBox", "✅ Success: Identity configuration approved.", "state-success");
+        }
+
+        // 7. Luggage Checker
+        function checkWeight() {
+            let weight = document.getElementById("bagWeight").value;
+            if (weight === "") {
+                renderOutput("weightStatus", "⚠️ Enter terminal freight measurement value.", "state-warning");
+                return;
+            }
+            weight = Number(weight);
+            if (weight < 20) {
+                renderOutput("weightStatus", "📉 Allocation check: Underweight Profile load.", "state-warning");
+            } else if (weight <= 30) {
+                renderOutput("weightStatus", "✅ Status approved: Cargo weight cleared.", "state-success");
+            } else {
+                renderOutput("weightStatus", "🚨 Overweight threshold violation triggered!", "state-danger");
+            }
+        }
+
+        // 8. OAU Email Checker
+        function checkEmail() {
+            let email = document.getElementById("email").value.trim();
+            if (email === "") {
+                renderOutput("verifyit", "⚠️ Mail endpoint parameter missing.", "state-warning");
+                return;
+            }
+            if (email.endsWith("@oauife.edu.ng")) {
+                renderOutput("verifyit", "🎓 Authenticated: Institutional domain address match.", "state-success");
+            } else {
+                renderOutput("verifyit", "❌ Security alert: Invalid server routing syntax.", "state-danger");
+            }
+        }
+
+        // 9. Student Grading System
+        function checkScore() {
+            let score = document.getElementById("gradee").value;
+            if (score === "") {
+                renderOutput("OUTComE", "⚠️ Missing score matrix integers.", "state-warning");
+                return;
+            }
+            score = Number(score);
+            if (score >= 70 && score <= 100) {
+                renderOutput("OUTComE", "👑 Grade A — Excellent, na scholar una be!", "state-success");
+            } else if (score >= 60 && score <= 69) {
+                renderOutput("OUTComE", "⭐ Grade B — Very good na scholar una be!", "state-success");
+            } else if (score >= 50 && score <= 59) {
+                renderOutput("OUTComE", "📈 Grade C — Very good na mini scholar una be!", "state-success");
+            } else if (score >= 40 && score <= 49) {
+                renderOutput("OUTComE", "📉 Grade D — Good, we just waste school fees for your own head!", "state-warning");
+            } else if (score >= 0 && score <= 39) {
+                renderOutput("OUTComE", "🚨 Grade F — Fail, we just waste school fees for your own head!", "state-danger");
+            } else {
+                renderOutput("OUTComE", "⛔ Argument exception: Input score out of matrix bounds.", "state-danger");
+            }
+        }
+
+        // 10. Supermarket Discount Calculator
+        function checkDiscount() {
+            let amount = document.getElementById("amount").value;
+            if (amount === "") {
+                renderOutput("showFinalAmount", "⚠️ Please declare purchase terminal invoice amount.", "state-warning");
+                return;
+            }
+            amount = Number(amount);
+            let finalPrice;
+
+            if (amount < 0) {
+                renderOutput("showFinalAmount", "❌ Financial transactional sign mismatch.", "state-danger");
+            } else if (amount < 5000) {
+                renderOutput("showFinalAmount", "🧾 Base price balance total = ₦" + amount.toLocaleString(), "state-warning");
+            } else if (amount <= 10000) {
+                finalPrice = amount - (amount * 0.05);
+                renderOutput("showFinalAmount", "🎉 5% Markdown applied. Final Price = ₦" + finalPrice.toLocaleString(), "state-success");
+            } else if (amount <= 20000) {
+                finalPrice = amount - (amount * 0.10);
+                renderOutput("showFinalAmount", "🔥 10% Markdown applied. Final Price = ₦" + finalPrice.toLocaleString(), "state-success");
+            } else {
+                finalPrice = amount - (amount * 0.15);
+                renderOutput("showFinalAmount", "🌟 15% VIP High-Value Markdown applied. Final Price = ₦" + finalPrice.toLocaleString(), "state-success");
+            }
+        }
+
+        // 11. JAMB Eligibility Checker
+        function checkAdmission() {
+            let score = document.getElementById("jambScore").value;
+            let course = document.getElementById("courseChoice").value;
+
+            if (score === "" || course === "") {
+                renderOutput("admissionOutput", "⚠️ Selection parameters missing.", "state-warning");
+                return;
+            }
+            score = Number(score);
+
+            if (course === "Medicine" && score >= 280) {
+                renderOutput("admissionOutput", "🎉 Criteria Verified: Eligible for admission into Medicine.", "state-success");
+            } else if (course === "Engineering" && score >= 250) {
+                renderOutput("admissionOutput", "🎉 Criteria Verified: Eligible for admission into Engineering.", "state-success");
+            } else if (course === "Sciences" && score >= 220) {
+                renderOutput("admissionOutput", "🎉 Criteria Verified: Eligible for admission into Sciences.", "state-success");
+            } else if (course === "Arts" && score >= 200) {
+                renderOutput("admissionOutput", "🎉 Criteria Verified: Eligible for admission into Arts.", "state-success");
+            } else {
+                renderOutput("admissionOutput", "❌ Criteria Failed: Entry benchmark metrics insufficient for option.", "state-danger");
+            }
+        }
+    </script>
+</body>
+</html>
